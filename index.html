@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PosterN AI - Product Ad Poster Generator</title>
+<meta name="description" content="Generate product advertisement posters in your browser. Free AI-assisted copy and layouts, instant PNG export.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><img src="logo.svg" alt="PosterN AI logo" class="logo"><span>PosterN <em>AI</em></span></div>
+  <p class="tag">Product ad posters, generated in your browser. No sign-up, no cost.</p>
+</header>
+<main>
+  <section class="panel controls">
+    <h2>Product</h2>
+    <label>Product name<input id="pname" type="text" maxlength="60" placeholder="Aurora Wireless Earbuds"></label>
+    <label>Category
+      <select id="pcat">
+        <option>Electronics</option><option>Fashion</option><option>Food &amp; Drink</option>
+        <option>Home &amp; Living</option><option>Beauty</option><option>Fitness</option><option>Other</option>
+      </select>
+    </label>
+    <label>Offer (optional)<input id="poffer" type="text" maxlength="40" placeholder="Flat 30% off this week"></label>
+    <label>Tone
+      <select id="ptone"><option>Premium</option><option>Playful</option><option>Minimal</option><option>Bold</option></select>
+    </label>
+    <h2>Media</h2>
+    <label>Product photo (optional)<input id="pimg" type="file" accept="image/*"></label>
+    <div class="row">
+      <label>Format
+        <select id="pfmt">
+          <option value="1080x1080">Square 1:1</option>
+          <option value="1080x1350">Portrait 4:5</option>
+          <option value="1080x1920">Story 9:16</option>
+          <option value="1920x1080">Wide 16:9</option>
+        </select>
+      </label>
+      <label>Palette<select id="ppal"></select></label>
+    </div>
+    <h2>Generate</h2>
+    <div class="btnrow">
+      <button id="gen" class="primary">Generate poster</button>
+      <button id="aicopy" title="Free AI text assist">AI copy</button>
+      <button id="aibg" title="Free AI background image">AI background</button>
+    </div>
+    <p id="status" class="status"></p>
+    <p class="honest">The copy engine runs fully in your browser. The AI buttons try a free public AI endpoint first; that endpoint currently gates browser traffic, so the local engine usually answers instead. The status line always says which one wrote your copy.</p>
+  </section>
+  <section class="panel preview">
+    <canvas id="cv" width="1080" height="1080"></canvas>
+    <div class="btnrow">
+      <button id="dl" class="primary">Download PNG</button>
+      <button id="vary">Shuffle layout</button>
+    </div>
+  </section>
+</main>
+<footer>
+  <p>PosterN AI - free in-browser poster generation. Copyright, strictly prohibited.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
