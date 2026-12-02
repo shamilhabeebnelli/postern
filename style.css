@@ -35,3 +35,4 @@ input,select,textarea{box-sizing:border-box}
 .sug li{display:flex;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;color:#f1f3f8}
 .sug li b{font-weight:700}.sug li span{color:#9aa3b8;font-size:.82em;white-space:nowrap}
 .sug li:hover,.sug li.on{background:#2c3454}
+.sug li.note{cursor:default;color:#9aa3b8;display:block}.sug li.note:hover{background:none}
