@@ -1,30 +1,24 @@
-# PosterN AI
+# PosterN
 
-Generate product advertisement posters in your browser. Free, no sign-up, no server.
+![PosterN logo](logo.svg)
 
-**Live site:** https://postern.denelli.in
+A free, in-browser **product spec poster** maker. No photo, no sign-up, no server. Type a model number, load its real specs, and download a clean PNG.
 
-## What it does
+Live: https://postern.denelli.in/
 
-- Pick a product name, category, offer line and tone (Premium, Playful, Minimal, Bold).
-- Four export formats: Square 1:1, Portrait 4:5, Story 9:16, Wide 16:9.
-- Curated dark palettes, or a palette extracted from your uploaded product photo.
-- Layout shuffling, canvas rendering, one-click PNG download.
-- Everything runs client-side; your product photo never leaves your device.
+## How it works
+- **Fetch** looks the model up in the open [SpecFinder](https://specfinder.denelli.in/) data, which comes from official brand pages, and fills the spec cards. You can edit every line.
+- Or type your own specs, one per line as `Label | Value`.
+- Pick the format (feed 4:5, story 9:16, square), a theme (Cream, Sky, Slate) and an optional warranty bar.
+- Download draws a PNG on a canvas in your browser.
 
-## Honest AI scope
+## Honest limits
+- Only specs that exist in SpecFinder are loaded. If a model is missing, nothing is invented. Type the specs yourself.
+- Poster text is English.
+- No AI image or copy generation.
 
-The copy engine is a local, template-and-grammar based generator. The "AI copy" and
-"AI background" buttons try a free public AI endpoint first; that endpoint currently
-gates browser traffic (Turnstile) and its image API is paid, so the local engine
-usually answers instead. The status line always says which source produced the copy,
-and no AI output is ever faked.
-
-## Files
-
-- `index.html`, `style.css`, `app.js` - the whole app (no build step)
-- `logo.svg` - the N-motif logo
+## Run locally
+Open `index.html`, or run `python3 -m http.server`.
 
 ## License
-
-MIT. Site footer note: Copyright, strictly prohibited.
+MIT. See LICENSE.

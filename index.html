@@ -3,63 +3,63 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PosterN AI - Product Ad Poster Generator</title>
-<meta name="description" content="Generate product advertisement posters in your browser. Free AI-assisted copy and layouts, instant PNG export.">
+<title>PosterN - Product Spec Poster Generator</title>
+<meta name="description" content="Make clean product spec posters in your browser. Pull real specs from SpecFinder or type your own. Free PNG export.">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
-  <div class="brand"><img src="logo.svg" alt="PosterN AI logo" class="logo"><span>PosterN <em>AI</em></span></div>
-  <p class="tag">Product ad posters, generated in your browser. No sign-up, no cost.</p>
+  <div class="brand"><img src="logo.svg" alt="PosterN logo" class="logo"><span>PosterN <em>Specs</em></span></div>
+  <p class="tag">Product spec posters, made in your browser. Specs only, no sign-up, no cost.</p>
 </header>
 <main>
   <section class="panel controls">
-    <h2>Product</h2>
-    <label>Product name<input id="pname" type="text" maxlength="60" placeholder="Aurora Wireless Earbuds"></label>
-    <label>Category
-      <select id="pcat">
-        <option>Electronics</option><option>Fashion</option><option>Food &amp; Drink</option>
-        <option>Home &amp; Living</option><option>Beauty</option><option>Fitness</option><option>Other</option>
-      </select>
+    <h2>Load real specs</h2>
+    <div class="row">
+      <label>Model number<input id="lookup" type="text" placeholder="H55S80FUX"></label>
+      <button id="fetch" class="side">Fetch</button>
+    </div>
+    <p id="fstatus" class="status"></p>
+    <h2>Poster</h2>
+    <div class="row">
+      <label>Brand<input id="brand" type="text" maxlength="30" value="Haier"></label>
+      <label>Tag<input id="tagtxt" type="text" maxlength="28" value="S80 SERIES"></label>
+    </div>
+    <label>Headline (line 1)<input id="head1" type="text" maxlength="30" value="55&quot;"></label>
+    <label>Headline accent (line 2)<input id="head2" type="text" maxlength="30" value="4K QLED Google TV"></label>
+    <label>Model<input id="model" type="text" maxlength="30" value="H55S80FUX"></label>
+    <label>Specs, one per line as Label | Value
+      <textarea id="specs" rows="10" spellcheck="false">Resolution | 4K QLED, 3840 x 2160
+Operating System | Google TV
+HDR | HDR10 and HLG
+Refresh Rate | 120 Hz gaming
+Dolby Audio | Yes
+Memory | 2 GB RAM + 32 GB
+HDMI | 4 (eARC)
+USB | 2
+Wi-Fi | Wi-Fi 5
+Bluetooth | 5.1</textarea>
     </label>
-    <label>Offer (optional)<input id="poffer" type="text" maxlength="40" placeholder="Flat 30% off this week"></label>
-    <label>Tone
-      <select id="ptone"><option>Premium</option><option>Playful</option><option>Minimal</option><option>Bold</option></select>
-    </label>
-    <h2>Media</h2>
-    <label>Product photo (optional)<input id="pimg" type="file" accept="image/*"></label>
+    <label>Warranty bar (optional)<input id="war" type="text" maxlength="60" placeholder="1 YEAR STANDARD + 2 YEAR EXTENDED"></label>
     <div class="row">
       <label>Format
         <select id="pfmt">
-          <option value="1080x1080">Square 1:1</option>
-          <option value="1080x1350">Portrait 4:5</option>
+          <option value="1080x1440">Feed 4:5</option>
           <option value="1080x1920">Story 9:16</option>
-          <option value="1920x1080">Wide 16:9</option>
+          <option value="1080x1080">Square 1:1</option>
         </select>
       </label>
-      <label>Palette<select id="ppal"></select></label>
+      <label>Theme<select id="theme"><option>Cream</option><option>Sky</option><option>Slate</option></select></label>
     </div>
-    <h2>Generate</h2>
-    <div class="btnrow">
-      <button id="gen" class="primary">Generate poster</button>
-      <button id="aicopy" title="Free AI text assist">AI copy</button>
-      <button id="aibg" title="Free AI background image">AI background</button>
-    </div>
-    <p id="status" class="status"></p>
-    <p class="honest">The copy engine runs fully in your browser. The AI buttons try a free public AI endpoint first; that endpoint currently gates browser traffic, so the local engine usually answers instead. The status line always says which one wrote your copy.</p>
+    <div class="btnrow"><button id="dl" class="primary">Download PNG</button></div>
+    <p class="honest">Posters carry only the specs you see in the box. Fetch pulls the manufacturer's own specs captured in SpecFinder; check them before you share. No photo, no AI-written claims.</p>
   </section>
   <section class="panel preview">
-    <canvas id="cv" width="1080" height="1080"></canvas>
-    <div class="btnrow">
-      <button id="dl" class="primary">Download PNG</button>
-      <button id="vary">Shuffle layout</button>
-    </div>
+    <canvas id="cv" width="1080" height="1440"></canvas>
   </section>
 </main>
-<footer>
-  <p>PosterN AI - free in-browser poster generation. Copyright, strictly prohibited.</p>
-</footer>
+<footer><p>PosterN - free in-browser spec posters. Copyright, strictly prohibited.</p></footer>
 <script src="app.js"></script>
 </body>
 </html>
