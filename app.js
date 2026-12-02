@@ -79,10 +79,23 @@ function showSug(items){sugItems=items;sugSel=-1;sug.innerHTML='';if(!items.leng
  items.forEach((it,i)=>{const li=document.createElement('li');li.innerHTML='<b></b><span></span>';li.firstChild.textContent=it[2];li.lastChild.textContent=it[1]+' \u00b7 '+it[3];
   li.addEventListener('mousedown',e=>{e.preventDefault();pick(i)});sug.appendChild(li)});sug.hidden=false}
 function pick(i){const it=sugItems[i];hideSug();if(it)lookup(it)}
-async function onType(){const q=norm($('lookup').value);if(q.length<2){hideSug();return}
+const words=s=>String(s).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+async function onType(){const raw=$('lookup').value.toLowerCase().trim();const toks=raw.split(/\s+/).filter(Boolean).map(norm).filter(Boolean);if(!toks.length||norm(raw).length<2){hideSug();return}
  try{await loadIdx()}catch(e){hideSug();return}
- const starts=[],has=[];for(const it of idxCache.items){const m=norm(it[2]);if(m.startsWith(q))starts.push(it);else if(m.includes(q)||norm(it[0]).includes(q))has.push(it);if(starts.length>=8)break}
- showSug(starts.concat(has).slice(0,8))}
+ const scored=[];
+ for(const it of idxCache.items){const m=norm(it[2]),id=norm(it[0]),bw=words(it[1]),cw=words(it[3]);let ok=true,sc=0;
+  for(const t of toks){if(cw.length<=2&&cw.includes(t))sc+=5;else if(norm(it[1]).startsWith(t)||bw.some(w=>w.startsWith(t)))sc+=4;else if(m.startsWith(t))sc+=3;else if(cw.some(w=>w.startsWith(t)))sc+=2;else if(t.length>=3&&it[2].length<=40&&(m.includes(t)||id.includes(t)))sc+=1;else{ok=false;break}}
+  if(ok)scored.push([sc,it])}
+ scored.sort((x,y)=>y[0]-x[0]);
+ const items=scored.slice(0,8).map(x=>x[1]);
+ if(items.length){showSug(items);return}
+ sugItems=[];sug.innerHTML='';const li=document.createElement('li');li.className='note';
+ const br=idxCache.brands.find(b=>toks.some(t=>t.length>1&&norm(b.b).startsWith(t)));
+ const cats=[...new Set(idxCache.items.map(i=>i[3]))].filter(c=>toks.some(t=>t.length>1&&words(c).some(w=>w.startsWith(t))));
+ if(br&&cats.length){const have=idxCache.items.some(i=>i[1]===br.b&&cats.includes(i[3]));li.textContent=`SpecFinder has no ${br.b} ${cats.join('/')} yet. ${br.b} has: ${br.cats.join(', ')}.`}
+ else if(!br&&cats.length){const f=raw.split(/\s+/).filter(w=>!cats.some(c=>words(c).some(x=>x.startsWith(norm(w)))))[0]||raw;const bs=[...new Set(idxCache.items.filter(i=>cats.includes(i[3])).map(i=>i[1]))].sort();li.textContent=`SpecFinder has no "${f}" ${cats.join('/')} yet. Brands with ${cats.join('/')}: ${bs.join(', ')}.`}
+ else li.textContent=br?`No match. SpecFinder has ${br.b}: ${br.cats.join(', ')}.`:'No matching model in SpecFinder. You can type the specs yourself.';
+ sug.appendChild(li);sug.hidden=false}
 $('lookup').addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(onType,120)});
 $('lookup').addEventListener('focus',()=>{if($('lookup').value.length>1)onType()});
 $('lookup').addEventListener('blur',()=>setTimeout(hideSug,150));
