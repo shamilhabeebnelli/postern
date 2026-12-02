@@ -29,3 +29,9 @@ footer{padding:18px 40px 28px;color:var(--dim);font-size:12px;text-align:center}
 
 .row>*,input,select,textarea{min-width:0;max-width:100%}
 input,select,textarea{box-sizing:border-box}
+
+.acwrap{flex:1;min-width:0}.row{position:relative}
+.sug{position:absolute;left:0;right:0;top:100%;margin:2px 0 0;padding:4px;list-style:none;background:#1b2030;border:1px solid #3a4260;border-radius:12px;z-index:20;max-height:300px;overflow:auto;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.sug li{display:flex;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;color:#f1f3f8}
+.sug li b{font-weight:700}.sug li span{color:#9aa3b8;font-size:.82em;white-space:nowrap}
+.sug li:hover,.sug li.on{background:#2c3454}
