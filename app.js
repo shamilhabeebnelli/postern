@@ -55,7 +55,7 @@ const norm=s=>String(s).toLowerCase().replace(/[\s\-_/]/g,'');
 const SKIP=/included|accessor|dimension|weight|manual|energy|standby|consumption|barcode|\bean\b|carton|packing|gross|net |remote|battery|power cord|installation|warranty/i;
 const PRI=/resolution|panel|display|refresh|hdr|dolby|sound|audio|operating|ram|rom|storage|capacity|processor|wi-?fi|hdmi|usb|type/i;
 function pri(r){return r.filter(x=>PRI.test(x)).concat(r.filter(x=>!PRI.test(x)))}
-async function loadIdx(){if(!idxCache){const r=await fetch(SF+'data/index.json');if(!r.ok)throw 0;idxCache=await r.json()}return idxCache}
+async function loadIdx(){if(!idxCache){const r=await fetch(SF+'data/index.json');if(!r.ok)throw 0;const j=await r.json();try{const r3=await fetch(SF+'data/brand/index-extra.json');if(r3.ok){const x=await r3.json();const m=new Map(j.brands.map(b=>[b.b,b]));for(const b of x.brands||[])m.set(b.b,b);j.brands=[...m.values()];j.items=j.items.concat(x.items||[])}}catch(e){}idxCache=j}return idxCache}
 async function lookup(hitArg){const q=norm($('lookup').value);const st=$('fstatus');if(!hitArg&&!q){st.textContent='Type a model number first.';return}
  try{st.textContent='Searching SpecFinder...';await loadIdx();
   const hit=hitArg||idxCache.items.find(i=>norm(i[2])===q||norm(i[0])===q);
