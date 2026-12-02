@@ -55,10 +55,10 @@ const norm=s=>String(s).toLowerCase().replace(/[\s\-_/]/g,'');
 const SKIP=/included|accessor|dimension|weight|manual|energy|standby|consumption|barcode|\bean\b|carton|packing|gross|net |remote|battery|power cord|installation|warranty/i;
 const PRI=/resolution|panel|display|refresh|hdr|dolby|sound|audio|operating|ram|rom|storage|capacity|processor|wi-?fi|hdmi|usb|type/i;
 function pri(r){return r.filter(x=>PRI.test(x)).concat(r.filter(x=>!PRI.test(x)))}
-async function lookup(){const q=norm($('lookup').value);const st=$('fstatus');if(!q){st.textContent='Type a model number first.';return}
- try{st.textContent='Searching SpecFinder...';
-  if(!idxCache){const r=await fetch(SF+'data/index.json');if(!r.ok)throw 0;idxCache=await r.json()}
-  const hit=idxCache.items.find(i=>norm(i[2])===q||norm(i[0])===q);
+async function loadIdx(){if(!idxCache){const r=await fetch(SF+'data/index.json');if(!r.ok)throw 0;idxCache=await r.json()}return idxCache}
+async function lookup(hitArg){const q=norm($('lookup').value);const st=$('fstatus');if(!hitArg&&!q){st.textContent='Type a model number first.';return}
+ try{st.textContent='Searching SpecFinder...';await loadIdx();
+  const hit=hitArg||idxCache.items.find(i=>norm(i[2])===q||norm(i[0])===q);
   if(!hit){st.textContent='Not found in SpecFinder. Type the specs yourself below.';return}
   const br=idxCache.brands.find(b=>b.b===hit[1]);const r2=await fetch(SF+br.f);if(!r2.ok)throw 0;const data=await r2.json();
   const rec=data.records.find(x=>x.id===hit[0]);if(!rec)throw 0;
@@ -69,10 +69,31 @@ async function lookup(){const q=norm($('lookup').value);const st=$('fstatus');if
    if(!l||!v||SKIP.test(l)||/^(no|none|0|-)$/i.test(v)||v.length>46||seen.has(norm(l)))continue;seen.add(norm(l));rows.push(l+' | '+(/^yes$/i.test(v)?'Yes':v))}
   $('brand').value=rec.brand;$('model').value=rec.model;$('head1').value='Key Specs';$('head2').value=rec.model;
   $('tagtxt').value=rec.category||'';$('specs').value=pri(rows).slice(0,14).join('\n');$('war').value=warranty.toUpperCase();
+  $('lookup').value=rec.model;
   st.textContent=`Loaded ${Math.min(rows.length,14)} of ${rows.length} specs for ${rec.model} (${rec.brand}). Edit freely.`;render()
  }catch(e){st.textContent='SpecFinder could not be reached. Type the specs yourself below.'}}
+// dropdown of matching models
+const sug=$('sug');let sugItems=[],sugSel=-1,tmr;
+function hideSug(){sug.hidden=true;sugSel=-1}
+function showSug(items){sugItems=items;sugSel=-1;sug.innerHTML='';if(!items.length){hideSug();return}
+ items.forEach((it,i)=>{const li=document.createElement('li');li.innerHTML='<b></b><span></span>';li.firstChild.textContent=it[2];li.lastChild.textContent=it[1]+' \u00b7 '+it[3];
+  li.addEventListener('mousedown',e=>{e.preventDefault();pick(i)});sug.appendChild(li)});sug.hidden=false}
+function pick(i){const it=sugItems[i];hideSug();if(it)lookup(it)}
+async function onType(){const q=norm($('lookup').value);if(q.length<2){hideSug();return}
+ try{await loadIdx()}catch(e){hideSug();return}
+ const starts=[],has=[];for(const it of idxCache.items){const m=norm(it[2]);if(m.startsWith(q))starts.push(it);else if(m.includes(q)||norm(it[0]).includes(q))has.push(it);if(starts.length>=8)break}
+ showSug(starts.concat(has).slice(0,8))}
+$('lookup').addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(onType,120)});
+$('lookup').addEventListener('focus',()=>{if($('lookup').value.length>1)onType()});
+$('lookup').addEventListener('blur',()=>setTimeout(hideSug,150));
+$('lookup').addEventListener('keydown',e=>{
+ if(e.key==='ArrowDown'&&!sug.hidden){e.preventDefault();sugSel=(sugSel+1)%sugItems.length}
+ else if(e.key==='ArrowUp'&&!sug.hidden){e.preventDefault();sugSel=(sugSel-1+sugItems.length)%sugItems.length}
+ else if(e.key==='Enter'){e.preventDefault();if(!sug.hidden&&sugSel>=0)pick(sugSel);else{hideSug();lookup()}return}
+ else if(e.key==='Escape'){hideSug();return}else return;
+ [...sug.children].forEach((c,i)=>c.classList.toggle('on',i===sugSel))});
 ['brand','tagtxt','head1','head2','model','specs','war','pfmt','theme'].forEach(id=>$(id).addEventListener('input',render));
-$('fetch').addEventListener('click',lookup);$('lookup').addEventListener('keydown',e=>{if(e.key==='Enter')lookup()});
+$('fetch').addEventListener('click',()=>{hideSug();lookup()});
 $('dl').addEventListener('click',()=>{const a=document.createElement('a');a.download=(($('model').value||'spec')+'-poster.png').replace(/[^\w.\-]+/g,'_');a.href=cv.toDataURL('image/png');a.click()});
 render();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(render);
