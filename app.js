@@ -81,7 +81,7 @@ function showSug(items){sugItems=items;sugSel=-1;sug.innerHTML='';if(!items.leng
 function pick(i){const it=sugItems[i];hideSug();if(it)lookup(it)}
 async function onType(){const q=norm($('lookup').value);if(q.length<2){hideSug();return}
  try{await loadIdx()}catch(e){hideSug();return}
- const starts=[],has=[];for(const it of idxCache.items){const m=norm(it[2]);if(m.startsWith(q))starts.push(it);else if(m.includes(q)||norm(it[0]).includes(q))has.push(it);if(starts.length>=8)break}
+ const toks=$('lookup').value.toLowerCase().split(/[\s\-_/]+/).map(norm).filter(Boolean);const starts=[],has=[];for(const it of idxCache.items){const m=norm(it[2]),hay=norm(it[1])+m+norm(it[0]);if(m.startsWith(q))starts.push(it);else if(hay.includes(q)||toks.every(t=>hay.includes(t)))has.push(it);if(starts.length>=8)break}
  showSug(starts.concat(has).slice(0,8))}
 $('lookup').addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(onType,120)});
 $('lookup').addEventListener('focus',()=>{if($('lookup').value.length>1)onType()});
