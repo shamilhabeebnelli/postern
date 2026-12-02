@@ -60,8 +60,8 @@ async function lookup(hitArg){const q=norm($('lookup').value);const st=$('fstatu
  try{st.textContent='Searching SpecFinder...';await loadIdx();
   const hit=hitArg||idxCache.items.find(i=>norm(i[2])===q||norm(i[0])===q);
   if(!hit){st.textContent='Not found in SpecFinder. Type the specs yourself below.';return}
-  const br=idxCache.brands.find(b=>b.b===hit[1]);const r2=await fetch(SF+br.f);if(!r2.ok)throw 0;const data=await r2.json();
-  const rec=data.records.find(x=>x.id===hit[0]);if(!rec)throw 0;
+  const br=idxCache.brands.find(b=>b.b===hit[1]);const parts=await Promise.all(String(br.f).split(',').map(async u=>{const r2=await fetch(SF+u);if(!r2.ok)throw 0;return r2.json()}));
+  const rec=parts.flatMap(d=>d.records||[]).find(x=>x.id===hit[0]);if(!rec)throw 0;
   const rows=[];const seen=new Set();let warranty='';
   for(const gp of rec.groups||[])for(const it of gp.items||[]){
    const l=(it.label||'').trim(),v=String(it.value??'').trim().replace(/,\s*$/,'');
@@ -77,7 +77,7 @@ const sug=$('sug');let sugItems=[],sugSel=-1,tmr;
 function hideSug(){sug.hidden=true;sugSel=-1}
 function showSug(items){sugItems=items;sugSel=-1;sug.innerHTML='';if(!items.length){hideSug();return}
  items.forEach((it,i)=>{const li=document.createElement('li');li.innerHTML='<b></b><span></span>';li.firstChild.textContent=it[2];li.lastChild.textContent=it[1]+' \u00b7 '+it[3];
-  li.addEventListener('mousedown',e=>{e.preventDefault();pick(i)});sug.appendChild(li)});sug.hidden=false}
+  let done=0;const go=e=>{e.preventDefault();if(done)return;done=1;pick(i)};li.addEventListener('mousedown',e=>e.preventDefault());li.addEventListener('click',go);sug.appendChild(li)});sug.hidden=false}
 function pick(i){const it=sugItems[i];hideSug();if(it)lookup(it)}
 async function onType(){const q=norm($('lookup').value);if(q.length<2){hideSug();return}
  try{await loadIdx()}catch(e){hideSug();return}
