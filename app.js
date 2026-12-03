@@ -7,6 +7,7 @@ const THEMES={
  Slate:{bg:'#12151d',g1:'rgba(124,92,255,.25)',g2:'rgba(0,212,166,.14)',ink:'#f1f3f8',acc:'#8b7bff',brand:'#ffffff',card:'#1b2030',line:'#2a3148',badge:'#262d45',dim:'#9aa3b8',pill:'#1b2030',pillLine:'#8b7bff',pillTxt:'#cfc8ff',war1:'#00d4a6',war2:'#4ae8c6',warTxt:'#04231b'}};
 const KEYS=[[/hdmi/i,'HDMI'],[/usb/i,'USB'],[/\bram\b|memory/i,'RAM'],[/\brom\b|storage/i,'ROM'],[/wi-?fi/i,'WiFi'],[/bluetooth/i,'BT'],[/hdr/i,'HDR'],[/refresh|hz/i,'Hz'],[/dolby/i,'DA'],[/resolution|display|panel/i,'4K'],[/operating|os\b|smart/i,'OS'],[/audio|speaker|sound/i,'SND'],[/power|watt/i,'W'],[/capacity|litre|volume/i,'CAP'],[/speed|rpm/i,'RPM'],[/warranty/i,'YR'],[/colou?r/i,'CLR'],[/weight/i,'KG']];
 function badge(l){for(const[r,b]of KEYS)if(r.test(l))return b;const w=l.replace(/[^A-Za-z0-9 ]/g,'').split(/\s+/).filter(Boolean);return(w.length>1?w.slice(0,3).map(x=>x[0]).join(''):(w[0]||'').slice(0,3)).toUpperCase()}
+function specLimit(){const el=$('speccount');return el?parseInt(el.value,10)||14:14}
 function parseSpecs(){return $('specs').value.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const i=s.indexOf('|');return i<0?{l:'',v:s}:{l:s.slice(0,i).trim(),v:s.slice(i+1).trim()}}).filter(x=>x.v||x.l).slice(0,18)}
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function wrap(t,maxW,max){const words=t.split(' ');const out=[];let line='';for(const w of words){const n=line?line+' '+w:w;if(ctx.measureText(n).width>maxW&&line){out.push(line);line=w}else line=n}if(line)out.push(line);if(out.length>max){out.length=max;out[max-1]=out[max-1].replace(/.{1}$/,'…')}return out}
@@ -68,9 +69,9 @@ async function lookup(hitArg){const q=norm($('lookup').value);const st=$('fstatu
    if(/^warranty/i.test(l)&&!warranty){warranty=l.replace(/^warranty:?\s*/i,'').slice(0,60)}
    if(!l||!v||SKIP.test(l)||/^(no|none|0|-)$/i.test(v)||v.length>46||seen.has(norm(l)))continue;seen.add(norm(l));rows.push(l+' | '+(/^yes$/i.test(v)?'Yes':v))}
   $('brand').value=rec.brand;$('model').value=rec.model;$('head1').value='Key Specs';$('head2').value=rec.model;
-  $('tagtxt').value=rec.category||'';$('specs').value=pri(rows).slice(0,14).join('\n');$('war').value=warranty.toUpperCase();
+  const lim=specLimit();$('tagtxt').value=rec.category||'';$('specs').value=pri(rows).slice(0,lim).join('\n');$('war').value=warranty.toUpperCase();
   $('lookup').value=rec.model;
-  st.textContent=`Loaded ${Math.min(rows.length,14)} of ${rows.length} specs for ${rec.model} (${rec.brand}). Edit freely.`;render()
+  st.textContent=`Loaded ${Math.min(rows.length,lim)} of ${rows.length} specs for ${rec.model} (${rec.brand}). Edit freely.`;render()
  }catch(e){st.textContent='SpecFinder could not be reached. Type the specs yourself below.'}}
 // dropdown of matching models
 const sug=$('sug');let sugItems=[],sugSel=-1,tmr;
@@ -97,3 +98,4 @@ $('fetch').addEventListener('click',()=>{hideSug();lookup()});
 $('dl').addEventListener('click',()=>{const a=document.createElement('a');a.download=(($('model').value||'spec')+'-poster.png').replace(/[^\w.\-]+/g,'_');a.href=cv.toDataURL('image/png');a.click()});
 render();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(render);
+
