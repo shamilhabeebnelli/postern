@@ -29,7 +29,10 @@
     <label>Headline (line 1)<input id="head1" type="text" maxlength="30" value="55&quot;"></label>
     <label>Headline accent (line 2)<input id="head2" type="text" maxlength="30" value="4K QLED Google TV"></label>
     <label>Model<input id="model" type="text" maxlength="30" value="H55S80FUX"></label>
-    <label>Specs, one per line as Label | Value
+    <label>Specs to load
+        <select id="speccount"><option selected>10</option><option>12</option><option>14</option><option>16</option><option>18</option></select>
+      </label>
+      <label>Specs, one per line as Label | Value
       <textarea id="specs" rows="10" spellcheck="false">Resolution | 4K QLED, 3840 x 2160
 Operating System | Google TV
 HDR | HDR10 and HLG
@@ -63,3 +66,4 @@ Bluetooth | 5.1</textarea>
 <script src="app.js"></script>
 </body>
 </html>
+
